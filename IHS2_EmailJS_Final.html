@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IHS2-Del-Prette — Aplicação</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+  :root{
+    --pr:#1A1A18;--lj:#D4601A;--ljl:#FDF0E8;--ljm:#E8854A;
+    --cb:#2C2C2A;--cm:#888780;--cl:#F4F3F0;--bd:#E0DDD6;--br:#FFFFFF;
+    --vd:#1A6B4A;--vdl:#EAF4EE;--az:#185FA5;--azl:#E6F1FB;
+    --rm:#A32D2D;--rml:#FCEBEB;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'IBM Plex Sans',sans-serif;background:var(--cl);color:var(--cb);padding-bottom:80px}
+
+  /* TOPO */
+  .topo{background:var(--pr);padding:11px 20px;display:flex;align-items:center;
+    justify-content:space-between;gap:12px;position:sticky;top:0;z-index:200;
+    box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  .topo-nm{font-family:'IBM Plex Serif',serif;font-size:13px;color:var(--br)}
+  .topo-nm em{color:var(--ljm);font-style:italic}
+  .topo-pg{display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .pg-txt{font-size:12px;font-weight:500;color:var(--ljm);min-width:52px;text-align:right}
+  .pg-bar{width:130px;height:4px;background:#333;border-radius:4px;overflow:hidden}
+  .pg-fil{height:100%;background:var(--lj);border-radius:4px;width:0;transition:width .3s}
+
+  /* HEADER */
+  .hdr{background:var(--pr);padding:40px 24px 32px;position:relative;overflow:hidden}
+  .hdr::before{content:'';position:absolute;top:0;left:0;width:100%;height:4px;background:var(--lj)}
+  .hdr::after{content:'';position:absolute;right:-10px;top:16px;width:0;height:0;
+    border-left:70px solid transparent;border-bottom:70px solid var(--lj);opacity:.22}
+  .hw{max-width:780px;margin:0 auto;position:relative;z-index:1}
+  .h-aut{font-size:10px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--ljm);margin-bottom:10px}
+  .h-tit{font-family:'IBM Plex Serif',serif;font-size:clamp(20px,4vw,30px);color:var(--br);line-height:1.2;margin-bottom:4px}
+  .h-tit em{color:var(--ljm);font-style:normal}
+  .h-sub{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#666}
+
+  .wrap{max-width:780px;margin:0 auto;padding:0 20px}
+
+  /* SEÇÃO */
+  .sec{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
+  .sec-n{font-size:10px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--cm)}
+  .sec-l{flex:1;height:1px;background:var(--bd)}
+
+  /* DADOS */
+  .dados-card{background:var(--br);border:1px solid var(--bd);border-radius:10px;padding:20px;margin-bottom:4px}
+  .dados-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .campo{display:flex;flex-direction:column;gap:5px}
+  .campo label{font-size:11px;font-weight:500;color:var(--cm);letter-spacing:.4px}
+  .campo input,.campo select{font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--cb);
+    border:1px solid var(--bd);border-radius:7px;padding:8px 11px;background:var(--cl);outline:none;
+    transition:border-color .15s}
+  .campo input:focus,.campo select:focus{border-color:var(--lj);background:var(--br)}
+
+  /* INSTRUÇÃO */
+  .instrucao{background:var(--br);border-left:4px solid var(--lj);border-radius:0 8px 8px 0;
+    padding:14px 17px;font-size:13px;line-height:1.7;color:var(--cb);margin:20px 0 14px;
+    box-shadow:0 1px 6px rgba(0,0,0,.05)}
+  .instrucao strong{color:var(--pr)}
+
+  /* LEGENDA */
+  .legenda{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:7px;margin-bottom:22px}
+  .leg{display:flex;align-items:flex-start;gap:9px;background:var(--br);border:1px solid var(--bd);border-radius:8px;padding:9px 11px}
+  .leg-l{width:24px;height:24px;border-radius:50%;background:var(--lj);color:var(--br);font-size:11px;
+    font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .leg-t{flex:1}
+  .leg-n{font-size:11px;font-weight:500;color:var(--pr);display:block;margin-bottom:1px}
+  .leg-d{font-size:10px;color:var(--cm);line-height:1.3}
+
+  /* ITENS */
+  .itens{display:flex;flex-direction:column;gap:9px}
+  .item{background:var(--br);border:1.5px solid var(--bd);border-radius:10px;overflow:hidden;
+    transition:border-color .18s;opacity:0;transform:translateY(8px);animation:up .35s forwards}
+  @keyframes up{to{opacity:1;transform:translateY(0)}}
+  .item:hover{border-color:var(--ljm)}
+  .item.ok{border-color:var(--vd)}
+  .item-top{display:flex;align-items:flex-start;gap:10px;padding:12px 15px 8px}
+  .item-n{font-size:11px;font-weight:700;color:var(--lj);min-width:22px;padding-top:2px;flex-shrink:0}
+  .item.ok .item-n{color:var(--vd)}
+  .item-e{font-size:13.5px;line-height:1.6;color:var(--cb);flex:1}
+  .item-e u{text-decoration:none;font-weight:600;font-style:italic;color:var(--pr)}
+  .item-ck{font-size:15px;color:var(--vd);opacity:0;transition:opacity .2s;padding-top:2px}
+  .item.ok .item-ck{opacity:1}
+  .escala{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--bd)}
+  .op{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    padding:9px 3px;cursor:pointer;border-right:1px solid var(--bd);transition:background .13s;position:relative}
+  .op:last-child{border-right:none}
+  .op:hover{background:var(--ljl)}
+  .op input{position:absolute;opacity:0;width:0;height:0}
+  .op-c{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);
+    display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;
+    color:var(--cm);transition:all .13s}
+  .op:has(input:checked) .op-c{border-color:var(--lj);background:var(--lj);color:var(--br)}
+  .op:has(input:checked){background:var(--ljl)}
+  .op-s{font-size:9px;font-weight:500;color:var(--cm);text-align:center;line-height:1.2;letter-spacing:.3px}
+  .op:has(input:checked) .op-s{color:var(--lj)}
+
+  /* BOTÃO */
+  .btn-env{width:100%;margin-top:22px;padding:15px;background:var(--pr);color:var(--br);
+    border:none;border-radius:9px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;
+    font-weight:500;cursor:pointer;transition:background .18s,transform .1s;
+    display:flex;align-items:center;justify-content:center;gap:10px}
+  .btn-env:hover{background:var(--lj);transform:translateY(-1px)}
+  .btn-env:active{transform:translateY(0)}
+  .btn-env:disabled{background:var(--cm);cursor:not-allowed;transform:none}
+  .spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;
+    border-radius:50%;animation:spin .7s linear infinite;display:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .alerta{display:none;margin-top:12px;background:#FEF3ED;border-left:4px solid var(--lj);
+    border-radius:0 8px 8px 0;padding:11px 15px;font-size:13px;color:#7A3010}
+
+  /* CONFIRMAÇÃO */
+  #sec-conf{display:none;max-width:780px;margin:0 auto;padding:0 20px}
+  .conf-box{background:var(--br);border-radius:16px;padding:56px 40px;text-align:center;
+    border:1px solid var(--bd);margin-top:32px}
+  .conf-ic{width:72px;height:72px;background:var(--vdl);border-radius:50%;
+    margin:0 auto 22px;display:flex;align-items:center;justify-content:center;font-size:32px}
+  .conf-box h2{font-family:'IBM Plex Serif',serif;font-size:26px;color:var(--pr);margin-bottom:10px}
+  .conf-box p{font-size:14px;color:var(--cm);line-height:1.7;max-width:440px;margin:0 auto 6px}
+
+  @media(max-width:500px){
+    .wrap{padding:0 12px}
+    .legenda,.dados-grid{grid-template-columns:1fr}
+    .mets{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="topo">
+  <div class="topo-nm">IHS2 — <em>Del-Prette</em></div>
+  <div class="topo-pg">
+    <span class="pg-txt" id="pg-txt">0 / 38</span>
+    <div class="pg-bar"><div class="pg-fil" id="pg-fil"></div></div>
+  </div>
+</div>
+
+<div class="hdr">
+  <div class="hw">
+    <div class="h-aut">Zilda A. P. Del Prette · Almir Del Prette</div>
+    <div class="h-tit">Inventário de Habilidades Sociais <em>2</em></div>
+    <div class="h-sub">IHS2-Del-Prette · Caderno de Aplicação</div>
+  </div>
+</div>
+
+<!-- FORMULÁRIO -->
+<div id="sec-form">
+  <div class="wrap">
+
+    <div class="sec"><span class="sec-n">Dados do respondente</span><div class="sec-l"></div></div>
+    <div class="dados-card">
+      <div class="dados-grid">
+        <div class="campo" style="grid-column:span 2">
+          <label>Nome completo *</label>
+          <input type="text" id="d-nome" placeholder="Nome do respondente">
+        </div>
+        <div class="campo">
+          <label>Idade * (18–59)</label>
+          <input type="number" id="d-idade" placeholder="Ex: 25" min="18" max="59">
+        </div>
+        <div class="campo">
+          <label>Sexo *</label>
+          <select id="d-sexo">
+            <option value="">Selecione</option>
+            <option value="F">Feminino</option>
+            <option value="M">Masculino</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label>Escolaridade</label>
+          <select id="d-esc">
+            <option value="">Selecione</option>
+            <option>Ensino médio</option>
+            <option>Graduação (cursando)</option>
+            <option>Graduação (completa)</option>
+            <option>Pós-graduação</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label>Cargo / função</label>
+          <input type="text" id="d-cargo" placeholder="Opcional">
+        </div>
+        <div class="campo">
+          <label>Empresa / instituição</label>
+          <input type="text" id="d-inst" placeholder="Opcional">
+        </div>
+        <div class="campo">
+          <label>Data da aplicação</label>
+          <input type="date" id="d-data">
+        </div>
+      </div>
+    </div>
+
+    <div class="instrucao">
+      Leia cada item atentamente. Cada um apresenta uma <strong>ação ou sentimento (em negrito itálico)</strong> diante de uma situação. Avalie a <strong>frequência</strong> com que você age ou se sente assim. Responda <strong>todas as questões</strong>. Se a situação nunca ocorreu, responda como se tivesse ocorrido.
+    </div>
+
+    <div class="legenda">
+      <div class="leg"><div class="leg-l">A</div><div class="leg-t"><span class="leg-n">Nunca ou raramente</span><span class="leg-d">Máximo 2 em cada 10 situações</span></div></div>
+      <div class="leg"><div class="leg-l">B</div><div class="leg-t"><span class="leg-n">Com pouca frequência</span><span class="leg-d">3 a 4 em cada 10 situações</span></div></div>
+      <div class="leg"><div class="leg-l">C</div><div class="leg-t"><span class="leg-n">Com regular frequência</span><span class="leg-d">5 a 6 em cada 10 situações</span></div></div>
+      <div class="leg"><div class="leg-l">D</div><div class="leg-t"><span class="leg-n">Muito frequentemente</span><span class="leg-d">7 a 8 em cada 10 situações</span></div></div>
+      <div class="leg"><div class="leg-l">E</div><div class="leg-t"><span class="leg-n">Sempre ou quase sempre</span><span class="leg-d">9 a 10 em cada 10 situações</span></div></div>
+    </div>
+
+    <div id="form-itens"></div>
+    <div class="alerta" id="alerta"></div>
+    <button class="btn-env" id="btn-env">
+      <span id="btn-txt">Concluir e enviar</span>
+      <div class="spin" id="spin"></div>
+    </button>
+  </div>
+</div>
+
+<!-- CONFIRMAÇÃO (visível ao respondente) -->
+<div id="sec-conf">
+  <div class="conf-box">
+    <div class="conf-ic">✓</div>
+    <h2>Respostas enviadas!</h2>
+    <p>Obrigado por responder ao IHS2-Del-Prette.</p>
+    <p>Suas respostas foram registradas com sucesso e encaminhadas ao aplicador responsável.</p>
+    <p style="margin-top:16px;font-size:12px;color:var(--cm)">Você pode fechar esta janela.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+/* ── EmailJS ── */
+emailjs.init('nJruvUeo08Fhgklln');
+const EJS_SERVICE  = 'service_bc4zb4a';
+const EJS_TEMPLATE = 'template_bgk2uos';
+
+/* ════════════════════════════════════════════════════════════
+   DADOS DO IHS2 — estrutura fatorial correta (Manual pág.67)
+════════════════════════════════════════════════════════════ */
+const ITENS=[
+  {n:1, t:"Em um grupo de pessoas desconhecidas, |fico à vontade, conversando naturalmente|.", inv:false,f:5},
+  {n:2, t:"Quando um familiar insiste em dizer o que devo fazer, contrariando o que penso, |acabo aceitando para evitar problemas|.", inv:true,f:1},
+  {n:3, t:"Ao ser elogiado(a) sinceramente por alguém, |respondo-lhe agradecendo|.", inv:false,f:3},
+  {n:4, t:"Em uma conversa, se uma pessoa me interrompe, |solicito que aguarde até eu encerrar o que estava dizendo|.", inv:false,f:0},
+  {n:5, t:"Quando um(a) amigo(a) a quem emprestei dinheiro esquece de me devolver, |encontro um jeito de lembrá-lo(a)|.", inv:false,f:0},
+  {n:6, t:"Quando alguém faz algo que eu acho bom, |faço menção a isso, elogiando-o(a) na primeira oportunidade|.", inv:false,f:3},
+  {n:7, t:"Ao sentir desejo de conhecer alguém a quem não fui apresentado(a), |eu mesmo(a) me apresento a essa pessoa|.", inv:false,f:2},
+  {n:8, t:"Mesmo junto a conhecidos da escola ou trabalho, |encontro dificuldade em participar da conversa|.", inv:true,f:1},
+  {n:9, t:"|Evito fazer exposições ou palestras| a pessoas desconhecidas.", inv:true,f:1},
+  {n:10,t:"Em minha casa, |expresso sentimentos de carinho através de palavras e gestos| a meus familiares.", inv:false,f:3},
+  {n:11,t:"Em sala de aula ou reunião, se o professor ou dirigente faz uma afirmação incorreta, |eu exponho meu ponto de vista|.", inv:false,f:4},
+  {n:12,t:"Se estou interessado(a) em uma pessoa para relacionamento sexual, |consigo abordá-la para iniciar conversação|.", inv:false,f:2},
+  {n:13,t:"Em meu trabalho ou escola, se alguém me faz um elogio, |fico encabulado(a) sem saber o que dizer|.", inv:true,f:1},
+  {n:14,t:"|Faço exposição (por exemplo, palestras)| em sala de aula ou no trabalho, quando sou indicado(a).", inv:false,f:0},
+  {n:15,t:"Quando um familiar me critica injustamente, |expresso meu aborrecimento diretamente a ele|.", inv:false,f:4},
+  {n:16,t:"Em um grupo de pessoas conhecidas, se não concordo com a maioria, |expresso verbalmente minha discordância|.", inv:false,f:4},
+  {n:17,t:"Em uma conversa com amigos, |tenho dificuldade em encerrar a minha participação|, preferindo aguardar que outros o façam.", inv:true,f:1},
+  {n:18,t:"Quando um de meus familiares, por algum motivo, me critica, |reajo de forma agressiva|.", inv:true,f:1},
+  {n:19,t:"Mesmo encontrando-me próximo(a) de uma pessoa importante, |tenho dificuldade em abordá-la para iniciar conversação|.", inv:true,f:1},
+  {n:20,t:"Quando estou gostando de alguém com quem venho saindo, |tomo a iniciativa de expressar-lhe meus sentimentos|.", inv:false,f:2},
+  {n:21,t:"Ao receber uma mercadoria com defeito, |dirijo-me até a loja onde a comprei, exigindo a sua substituição|.", inv:false,f:0},
+  {n:22,t:"Ao ser solicitado(a) por um(a) colega para colocar meu nome em trabalho feito sem minha participação, |acabo aceitando mesmo achando que não devia|.", inv:true,f:1},
+  {n:23,t:"|Evito fazer perguntas| a pessoas desconhecidas.", inv:true,f:1},
+  {n:24,t:"|Tenho dificuldade em interromper uma conversa ao telefone| mesmo com pessoas conhecidas.", inv:true,f:1},
+  {n:25,t:"Quando sou criticado de maneira direta e justa, |consigo me controlar admitindo meus erros ou explicando minha posição|.", inv:false,f:3},
+  {n:26,t:"Em campanhas de solidariedade, |evito tarefas que envolvam pedir donativos ou favores| a pessoas desconhecidas.", inv:true,f:1},
+  {n:27,t:"Se um(a) amigo(a) abusa de minha boa vontade, |expresso-lhe diretamente meu desagrado|.", inv:false,f:4},
+  {n:28,t:"Quando um familiar consegue alguma coisa importante, |eu o elogio pelo seu sucesso|.", inv:false,f:3},
+  {n:29,t:"Na escola ou no trabalho, quando não compreendo uma explicação, |faço as perguntas que julgo necessárias ao meu esclarecimento|.", inv:false,f:3},
+  {n:30,t:"Em uma situação de grupo, quando alguém é injustiçado, |reajo em sua defesa|.", inv:false,f:4},
+  {n:31,t:"Ao entrar em um ambiente onde estão várias pessoas desconhecidas, |cumprimento-as|.", inv:false,f:3},
+  {n:32,t:"Ao sentir que preciso de ajuda, |tenho facilidade em pedi-la a alguém de meu círculo de amizades|.", inv:false,f:0},
+  {n:33,t:"Quando meu(minha) parceiro(a) insiste em fazer sexo sem o uso da camisinha, |concordo para evitar que ele(a) fique irritado(a) ou magoado(a)|.", inv:true,f:1},
+  {n:34,t:"No trabalho ou na escola, |concordo em fazer as tarefas que me pedem| e que não são da minha obrigação, mesmo sentindo abuso nesses pedidos.", inv:true,f:0},
+  {n:35,t:"Se estou sentindo-me bem (feliz), |expresso isso para as pessoas de meu círculo de amizades|.", inv:false,f:3},
+  {n:36,t:"Quando estou com uma pessoa que acabei de conhecer, |sinto dificuldade em manter um papo interessante|.", inv:true,f:1},
+  {n:37,t:"Se preciso pedir um favor a um(a) colega, |acabo desistindo de fazê-lo|.", inv:true,f:0},
+  {n:38,t:"|Consigo \"levar na esportiva\"| as gozações de colegas de escola ou de trabalho a meu respeito.", inv:false,f:0},
+];
+
+const FATORES=[
+  {id:1,nm:"Conversação assertiva",          sg:"F1",its:[2,8,9,13,17,18,19,22,23,24,26,33,36]},
+  {id:2,nm:"Abordagem afetivo-sexual",        sg:"F2",its:[7,12,20]},
+  {id:3,nm:"Expressão de sentimento positivo",sg:"F3",its:[3,6,10,25,28,29,31,35]},
+  {id:4,nm:"Autocontrole e enfrentamento",    sg:"F4",its:[11,15,16,27,30]},
+  {id:5,nm:"Desenvoltura social",             sg:"F5",its:[1,9,11,19,29,31]},
+];
+const GERAL_EXCL=[4,5,14,21,32,34,37,38];
+
+/* Tabelas normativas (Manual pág.70-74) */
+const PCTS=[1,2,3,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,97,98,99,100];
+const NF1838=[[1,43,10.92,0,13,3,3],[2,49,14,0,14,4,4],[3,50,16,0,15,4,4],[5,55,19,1,16,5,6],[10,60.2,24.2,1,19,7,8],[15,65,27,2,20,8,10],[20,68,30,2,22,9,11],[25,70,31,3,23,9,12],[30,73,33,3,24,10,12],[35,75,34,3,25,11,13],[40,77,35,4,25.8,11,14],[45,80,36,4,26,12,15],[50,82,37,4,27,12,15],[55,83,38,5,28,13,16],[60,85,39,5,28,13,16],[65,87,40,6,29,14,17],[70,89,41,6,29,14,18],[75,91,42,7,30,15,18],[80,93,43,7,30,15,19],[85,96,44,8,31,16,20],[90,99,45,9,31,17,21],[95,103,47,10,32,18,22],[97,106,48.24,11,32,19,23],[98,107,49,11,32,20,23],[99,110,50,12,32,20,23.08],[100,117,52,12,32,20,24]];
+const NM1838=[[1,47,10,0.51,12,4,4],[2,52,14,1,14,5,6],[3,54.53,17,1,15,5,7],[5,58,20,2,16,6,8],[10,63.1,25,3,18,7,10],[15,68,28,4,20,8,11],[20,70.2,30,4,22,9,12],[25,73,32,5,23,10,13],[30,76,33,5,24,11,14],[35,79,35,5,25,11,14],[40,81,36,6,25,12,15],[45,82.95,37,6,26,12.95,15],[50,85,38,7,27,13,16],[55,86,39,7,27,13,16],[60,88,40,7,28,14,17],[65,90,40,8,28,14.15,17],[70,92,41,8,29,15,18],[75,94,43,9,29,16,18],[80,96,44,9,30,16,19],[85,98,45,10,30,17,20],[90,100.9,46,10,31,17,21],[95,105,48,11,32,18,22],[97,107.47,49,12,32,19.47,22],[98,109,49.98,12,32,20,23],[99,112,50,12,32,20,23.49],[100,118,52,12,32,20,24]];
+const NF3959=[[1,38.78,2.39,0,17,2,5],[2,46.78,5,0,18,3,6],[3,50,6,0,18,4,9],[5,53,8,0,21,4,9],[10,57,11,1,22,7,11],[15,61,15,2,24,8,12],[20,62,17,2,25,9,13],[25,64,20,3,26,10,13],[30,66,23,3,27,10,14],[35,69,26,4,27,11,14],[40,71,29,4,28,11,15],[45,75,31,4,28,12,15],[50,78,33,5,29,13,16],[55,81,35,5,29,13,16],[60,83,37,5,30,14,17],[65,86,39,6,30,14,17],[70,88,40,6,30,15,18],[75,90,41,7,31,15,18],[80,93,42,7,31,16,19],[85,96,43,8,32,16,20],[90,99,45,9,32,17,21],[95,103,48,10,32,19,22],[97,107,49,11,32,19,23],[98,108,49,11,32,19,23],[99,110,50,12,32,20,24],[100,115,51,12,32,20,24]];
+const NM3959=[[1,53.44,17.16,0,13,3,8],[2,58,19,1,15,4,8],[3,59.16,22,1,17,4,9],[5,63,24,1,19,6,10],[10,69,27,3,21,8,12],[15,72,30,3.8,23,9,13],[20,75,32,4,24,9,13],[25,78,34,4,25,10,14],[30,80,35,5,26,11,14],[35,82,36,5,26,12,15],[40,84,37,6,27,12,16],[45,86,38,6,28,13,17],[50,87,39,7,28,13,17],[55,88,40,7,29,14,17],[60,90,41,7,29,14,18],[65,92,42,8,30,15,18],[70,93,42,8,30,15,19],[75,95,43,8,30,16,19],[80,97,44,9,31,16.6,20],[85,100,45,9,31,17,20],[90,102,46,10,32,18,21],[95,108,48,11,32,19,22],[97,111,49,12,32,20,23],[98,112,50,12,32,20,23],[99,112.28,51.28,12,32,20,24],[100,114,52,12,32,20,24]];
+
+function getNorma(sexo,idade){return sexo==='F'?(idade<=38?NF1838:NF3959):(idade<=38?NM1838:NM3959)}
+function calcPct(norma,idx,v){let p=1;for(let r of norma){if(v>=r[idx])p=r[0];else break}return p}
+
+const ESC={A:0,B:1,C:2,D:3,E:4};
+function pts(l,inv){const v=ESC[l];return inv?(4-v):v}
+
+function nvlPct(p){
+  if(p>=76)return{t:"Altamente elaborado",s:"76-100"};
+  if(p>=66)return{t:"Elaborado",s:"66-75"};
+  if(p>=36)return{t:"Bom repertório",s:"36-65"};
+  if(p>=26)return{t:"Médio-inferior",s:"26-35"};
+  return{t:"Deficitário",s:"01-25"};
+}
+
+const TCC_F={
+  1:{a:"F1 elevado: repertório assertivo bem desenvolvido. TCC indica crenças funcionais sobre confronto e limites, com baixa ansiedade antecipatória em situações de posicionamento.",m:"F1 intermediário: dificuldades seletivas para resistir pressões e recusar pedidos. TCC aponta possíveis crenças como 'se recusar serei rejeitado', gerando comportamentos passivos em contextos específicos.",b:"F1 deficitário: dificuldade acentuada para se posicionar e recusar pedidos inadequados. TCC sugere esquemas de submissão e medo de rejeição. Fator prioritário para intervenção em THS com reestruturação cognitiva."},
+  2:{a:"F2 elevado: habilidade para iniciativas afetivo-sexuais. TCC indica baixa ansiedade social e ausência de distorções sobre avaliação negativa em contextos íntimos.",m:"F2 intermediário: dificuldades seletivas em aproximações afetivas. Possíveis pensamentos automáticos de rejeição ou inadequação em contextos afetivo-sexuais.",b:"F2 deficitário: dificuldade importante para se aproximar afetivamente. TCC aponta ansiedade social focalizada, evitação e pensamentos de rejeição. Indicada exposição gradual e reestruturação cognitiva."},
+  3:{a:"F3 elevado: facilidade para expressar afeto e sentimentos positivos. TCC associa a crenças funcionais e ausência de inibição emocional.",m:"F3 intermediário: dificuldades seletivas na expressão de afeto. Pode refletir regras rígidas sobre exposição emocional ou medo de vulnerabilidade em alguns contextos.",b:"F3 deficitário: inibição importante na expressão de sentimentos positivos. TCC sugere esquemas de inibição emocional ou experiências prévias de invalidação. Indicada trabalho com regulação e expressão emocional."},
+  4:{a:"F4 elevado: habilidade para enfrentar situações injustas e regular emoções. TCC indica flexibilidade cognitiva e estratégias adaptativas de enfrentamento.",m:"F4 intermediário: dificuldades em alguns contextos de confronto. TCC aponta dificuldade de regulação emocional situacional em conflitos específicos.",b:"F4 deficitário: dificuldade acentuada de enfrentamento e autocontrole. TCC sugere avaliação de evitação, reatividade emocional elevada e medo de consequências negativas do confronto."},
+  5:{a:"F5 elevado: facilidade para se inserir em grupos e iniciar conversas. TCC associa a baixa ansiedade social e crenças funcionais sobre aceitação interpessoal.",m:"F5 intermediário: dificuldades seletivas em situações novas ou com desconhecidos. Pode refletir ansiedade antecipatória moderada e pensamentos sobre avaliação negativa.",b:"F5 deficitário: dificuldade acentuada de desenvoltura social. TCC indica ansiedade social, evitação e crenças de inadequação interpessoal. Indicada exposição gradual e THS estruturado."},
+};
+
+const OPS=[{l:"A",s:"Nunca\nou rar."},{l:"B",s:"Pouca\nfreq."},{l:"C",s:"Regular\nfreq."},{l:"D",s:"Muito\nfreq."},{l:"E",s:"Sempre\nou q.s."}];
+const BLOCOS=[{lb:"Itens 1 a 10",r:[1,10]},{lb:"Itens 11 a 20",r:[11,20]},{lb:"Itens 21 a 30",r:[21,30]},{lb:"Itens 31 a 38",r:[31,38]}];
+
+/* RENDER FORM */
+const fi=document.getElementById('form-itens');
+BLOCOS.forEach(blk=>{
+  fi.insertAdjacentHTML('beforeend',`<div class="sec"><span class="sec-n">${blk.lb}</span><div class="sec-l"></div></div>`);
+  const ul=document.createElement('div');ul.className='itens';
+  ITENS.filter(i=>i.n>=blk.r[0]&&i.n<=blk.r[1]).forEach(item=>{
+    const d=document.createElement('div');d.className='item';d.id=`c${item.n}`;
+    d.style.animationDelay=((item.n-1)*.022)+'s';
+    d.innerHTML=`
+      <div class="item-top">
+        <div class="item-n">${item.n}.</div>
+        <div class="item-e">${item.t.replace(/\|([^|]+)\|/g,'<u>$1</u>')}</div>
+        <div class="item-ck">✓</div>
+      </div>
+      <div class="escala">${OPS.map(op=>`
+        <label class="op" title="${op.s.replace('\n',' ')}">
+          <input type="radio" name="q${item.n}" value="${op.l}" onchange="tick(${item.n})">
+          <div class="op-c">${op.l}</div>
+          <div class="op-s">${op.s}</div>
+        </label>`).join('')}
+      </div>`;
+    ul.appendChild(d);
+  });
+  fi.appendChild(ul);
+});
+
+function tick(n){document.getElementById(`c${n}`).classList.add('ok');atualizarProg()}
+function atualizarProg(){
+  let ok=0;ITENS.forEach(i=>{if(document.querySelector(`input[name="q${i.n}"]:checked`))ok++;});
+  document.getElementById('pg-fil').style.width=Math.round(ok/38*100)+'%';
+  document.getElementById('pg-txt').textContent=`${ok} / 38`;
+}
+
+/* ENVIO */
+document.getElementById('btn-env').addEventListener('click', async ()=>{
+  const nome  = document.getElementById('d-nome').value.trim();
+  const idade = parseInt(document.getElementById('d-idade').value)||0;
+  const sexo  = document.getElementById('d-sexo').value;
+  const esc   = document.getElementById('d-esc').value||'Não informado';
+  const cargo = document.getElementById('d-cargo').value||'Não informado';
+  const inst  = document.getElementById('d-inst').value||'Não informado';
+  const data  = document.getElementById('d-data').value||new Date().toLocaleDateString('pt-BR');
+  const falta = ITENS.filter(i=>!document.querySelector(`input[name="q${i.n}"]:checked`));
+  const erros = [];
+  if(!nome)         erros.push('nome completo');
+  if(!idade||idade<18||idade>59) erros.push('idade válida (18 a 59 anos)');
+  if(!sexo)         erros.push('sexo');
+  if(falta.length)  erros.push(`${falta.length} itens sem resposta`);
+
+  if(erros.length){
+    const al=document.getElementById('alerta');
+    al.style.display='block';
+    al.textContent='Por favor corrija: '+erros.join(', ')+'.';
+    if(falta.length) document.getElementById(`c${falta[0].n}`).scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  document.getElementById('alerta').style.display='none';
+
+  /* Calcular */
+  const P={};
+  ITENS.forEach(i=>{
+    const l=document.querySelector(`input[name="q${i.n}"]:checked`).value;
+    P[i.n]={l,p:pts(l,i.inv)};
+  });
+
+  const totPts=ITENS.filter(i=>!GERAL_EXCL.includes(i.n)).reduce((s,i)=>s+P[i.n].p,0);
+  const fsc={};
+  FATORES.forEach(f=>{ fsc[f.id]=f.its.reduce((s,n)=>s+P[n].p,0); });
+
+  const faixa=idade<=38?'18-38':'39-59';
+  const norma=getNorma(sexo,idade);
+  const pctG=calcPct(norma,1,totPts);
+  const pctF={};
+  FATORES.forEach((f,i)=>{ pctF[f.id]=calcPct(norma,i+2,fsc[f.id]); });
+
+  const nvG=nvlPct(pctG);
+
+  /* Montar conteúdo do email */
+  const grpRef=`${sexo==='F'?'Feminino':'Masculino'}, ${faixa} anos`;
+
+  let resumo=`NÍVEL GERAL: ${nvG.t} (Percentil ${pctG})\n`;
+  resumo+=`Grupo de referência: ${grpRef}\n\n`;
+  resumo+=`ESCORES FATORIAIS:\n`;
+  FATORES.forEach(f=>{
+    const chave=pctF[f.id]>=66?'a':pctF[f.id]>=36?'m':'b';
+    resumo+=`  ${f.sg} - ${f.nm}: ${fsc[f.id]} pts | Percentil ${pctF[f.id]} | ${nvlPct(pctF[f.id]).t}\n`;
+  });
+
+  resumo+=`\nINTERPRETAÇÃO TCC POR FATOR:\n`;
+  FATORES.forEach(f=>{
+    const chave=pctF[f.id]>=66?'a':pctF[f.id]>=36?'m':'b';
+    resumo+=`\n${f.sg} - ${f.nm} (P${pctF[f.id]}):\n${TCC_F[f.id][chave]}\n`;
+  });
+
+  let respostas=`RESPOSTAS ITEM A ITEM:\n`;
+  ITENS.forEach(i=>{
+    const fat=FATORES.find(f=>f.its.includes(i.n));
+    respostas+=`Item ${String(i.n).padStart(2,'0')}: ${P[i.n].l} → ${P[i.n].p} pts${i.inv?' (inv.)':''}${fat?' ['+fat.sg+']':''}\n`;
+  });
+
+  /* Parâmetros do template EmailJS */
+  const params={
+    nome_respondente: nome,
+    idade:            `${idade} anos`,
+    sexo:             sexo==='F'?'Feminino':'Masculino',
+    escolaridade:     esc,
+    cargo:            cargo,
+    instituicao:      inst,
+    data_resposta:    data,
+    grupo_referencia: grpRef,
+    escore_total:     `${totPts} pts — Percentil ${pctG} — ${nvG.t}`,
+    f1_resultado:     `${fsc[1]} pts | P${pctF[1]} | ${nvlPct(pctF[1]).t}`,
+    f2_resultado:     `${fsc[2]} pts | P${pctF[2]} | ${nvlPct(pctF[2]).t}`,
+    f3_resultado:     `${fsc[3]} pts | P${pctF[3]} | ${nvlPct(pctF[3]).t}`,
+    f4_resultado:     `${fsc[4]} pts | P${pctF[4]} | ${nvlPct(pctF[4]).t}`,
+    f5_resultado:     `${fsc[5]} pts | P${pctF[5]} | ${nvlPct(pctF[5]).t}`,
+    resumo_tcc:       resumo,
+    respostas_completas: respostas,
+  };
+
+  /* Enviar */
+  const btn=document.getElementById('btn-env');
+  const spin=document.getElementById('spin');
+  const btxt=document.getElementById('btn-txt');
+  btn.disabled=true; spin.style.display='block'; btxt.textContent='Enviando...';
+
+  try{
+    await emailjs.send(EJS_SERVICE, EJS_TEMPLATE, params);
+    document.getElementById('sec-form').style.display='none';
+    document.getElementById('sec-conf').style.display='block';
+    window.scrollTo({top:0,behavior:'smooth'});
+  } catch(err){
+    btn.disabled=false; spin.style.display='none'; btxt.textContent='Concluir e enviar';
+    const al=document.getElementById('alerta');
+    al.style.display='block';
+    al.textContent='Erro ao enviar. Verifique sua conexão e tente novamente. ('+err.text+')';
+  }
+});
+</script>
+</body>
+</html>
